@@ -42,3 +42,7 @@ flowchart LR
 
 ## Execution Report Preview
 ![Newman HTML Report](docs/images/report-summary.png)
+
+
+## Jenkins CI/CD Pipeline Execution
+![Jenkins Pipeline Overview](docs/images/jenkins-pipeline.png)
