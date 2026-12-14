@@ -1,0 +1,15 @@
+{
+  "name": "restapi-automation-ecommerce-suite",
+  "version": "2.0.0",
+  "description": "Data-Driven End-to-End E-Commerce REST API Automation Framework using Postman, Newman, Node.js, Jenkins, and GitHub Actions",
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('reports', { recursive: true, force: true })\"",
+    "test:smoke": "newman run collections/Ecom.postman_collection.json -e environments/qa.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export reports/smoke-report.html --reporter-htmlextra-title \"E-Commerce API Smoke Report\"",
+    "test:ddt": "newman run collections/Ecom.postman_collection.json -e environments/qa.postman_environment.json -d data/order_testdata.csv -r cli,htmlextra --reporter-htmlextra-export reports/ddt-report.html --reporter-htmlextra-title \"E-Commerce API Data-Driven Report\"",
+    "test:runner": "node scripts/run-tests.js"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

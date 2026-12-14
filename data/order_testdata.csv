@@ -1,0 +1,4 @@
+testCaseId,scenarioType,productName,productCategory,productSubCategory,productPrice,productDescription,productFor,country,expectedOrderStatus,expectedOrderMessage
+TC_01,Positive,Gaming Mouse,electronics,accessories,2499,Ergonomic RGB wireless mouse,men,India,201,Order Placed Successfully
+TC_02,Positive,Running Shoes Pro,fashion,footwear,4999,Lightweight breathable running shoes,men,India,201,Order Placed Successfully
+TC_03,Positive,Cotton Casual Hoodie,fashion,shirts,1899,100 percent cotton winter hoodie,women,United States,201,Order Placed Successfully

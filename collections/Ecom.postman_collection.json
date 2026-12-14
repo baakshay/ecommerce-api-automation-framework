@@ -1,0 +1,586 @@
+{
+  "info": {
+    "_postman_id": "adf1d9eb-2eda-4bc3-90dc-6c207d959ce5",
+    "name": "E-Commerce API Automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "41982642",
+    "_collection_link": "https://go.postman.co/collection/41982642-adf1d9eb-2eda-4bc3-90dc-6c207d959ce5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Auth & Security",
+      "item": [
+        {
+          "name": "Login - Negative (Invalid Credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Negative Login: Status code is 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Negative Login: Error message returned and no token\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res).to.have.property(\"message\");",
+                  "    pm.expect(res.token).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"userEmail\": \"invalid_qa_user@test.com\",\r\n  \"userPassword\": \"WrongPass@123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Positive (Generate JWT Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login: Status code is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Login: Response time under 3000ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(\"Login: Success message verified\", () => {",
+                  "    pm.expect(res.message).to.eql(\"Login Successfully\");",
+                  "});",
+                  "",
+                  "const loginSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"token\", \"userId\", \"message\"],",
+                  "    properties: {",
+                  "        token: { type: \"string\", minLength: 10 },",
+                  "        userId: { type: \"string\", minLength: 5 },",
+                  "        message: { type: \"string\" }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Login: Matches JSON Schema\", () => {",
+                  "    pm.response.to.have.jsonSchema(loginSchema);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"token\", res.token);",
+                  "pm.environment.set(\"userId\", res.userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"userEmail\": \"{{userEmail}}\",\r\n  \"userPassword\": \"{{userPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Order Lifecycle (Data-Driven)",
+      "item": [
+        {
+          "name": "Create Product (CSV Data-Driven)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "",
+                  "pm.test(`[${tcId}] Create Product: Status code is 201`, () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(`[${tcId}] Create Product: Response time under 3000ms`, () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(`[${tcId}] Create Product: Message verified`, () => {",
+                  "    pm.expect(res.message).to.eql(\"Product Added Successfully\");",
+                  "});",
+                  "",
+                  "const productSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"productId\", \"message\"],",
+                  "    properties: {",
+                  "        productId: { type: \"string\", minLength: 5 },",
+                  "        message: { type: \"string\" }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(`[${tcId}] Create Product: Matches JSON Schema`, () => {",
+                  "    pm.response.to.have.jsonSchema(productSchema);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"productId\", res.productId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "productName",
+                  "value": "{{productName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productAddedBy",
+                  "value": "{{userId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productCategory",
+                  "value": "{{productCategory}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productSubCategory",
+                  "value": "{{productSubCategory}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productPrice",
+                  "value": "{{productPrice}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productDescription",
+                  "value": "{{productDescription}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productFor",
+                  "value": "{{productFor}}",
+                  "type": "text"
+                },
+                {
+                  "key": "productImage",
+                  "type": "file",
+                  "src": "data/sample.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/product/add-product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "product",
+                "add-product"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place Order (Chained ProductId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "const expectedStatus = Number(pm.iterationData.get(\"expectedOrderStatus\")) || 201;",
+                  "const expectedMessage = pm.iterationData.get(\"expectedOrderMessage\") || \"Order Placed Successfully\";",
+                  "",
+                  "pm.test(`[${tcId}] Place Order: Status code is ${expectedStatus}`, () => {",
+                  "    pm.response.to.have.status(expectedStatus);",
+                  "});",
+                  "",
+                  "pm.test(`[${tcId}] Place Order: Response time under 3000ms`, () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(`[${tcId}] Place Order: Message matches expected`, () => {",
+                  "    pm.expect(res.message).to.eql(expectedMessage);",
+                  "});",
+                  "",
+                  "const orderSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"orders\", \"productOrderId\", \"message\"],",
+                  "    properties: {",
+                  "        orders: { type: \"array\", minItems: 1, items: { type: \"string\" } },",
+                  "        productOrderId: { type: \"array\", minItems: 1, items: { type: \"string\" } },",
+                  "        message: { type: \"string\" }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(`[${tcId}] Place Order: Matches JSON Schema`, () => {",
+                  "    pm.response.to.have.jsonSchema(orderSchema);",
+                  "});",
+                  "",
+                  "if (res.orders && res.orders.length > 0) {",
+                  "    pm.environment.set(\"orderId\", res.orders[0]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"orders\": [\r\n    {\r\n      \"country\": \"{{country}}\",\r\n      \"productOrderedId\": \"{{productId}}\"\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/order/create-order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "order",
+                "create-order"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Details (Data Parity Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "",
+                  "pm.test(`[${tcId}] Get Order: Status code is 200`, () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const res = pm.response.json();",
+                  "",
+                  "pm.test(`[${tcId}] Get Order: Order ID & Product ID match chained values`, () => {",
+                  "    pm.expect(res.data._id).to.eql(pm.environment.get(\"orderId\"));",
+                  "    pm.expect(res.data.productOrderedId).to.eql(pm.environment.get(\"productId\"));",
+                  "});",
+                  "",
+                  "const expectedCountry = pm.iterationData.get(\"country\");",
+                  "const expectedProductName = pm.iterationData.get(\"productName\");",
+                  "",
+                  "if (expectedCountry && expectedProductName) {",
+                  "    pm.test(`[${tcId}] Get Order: Country & Product Name match CSV input`, () => {",
+                  "        pm.expect(res.data.country).to.eql(expectedCountry);",
+                  "        pm.expect(res.data.productName).to.eql(expectedProductName);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/order/get-orders-details?id={{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "order",
+                "get-orders-details"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Negative & Unauthorized Checks",
+      "item": [
+        {
+          "name": "Get Order Without Auth Token (401 Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unauthorized Access: Status code is 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/order/get-orders-details?id={{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "order",
+                "get-orders-details"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Cleanup & Teardown Verification",
+      "item": [
+        {
+          "name": "Delete Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "",
+                  "pm.test(`[${tcId}] Delete Order: Status code is 200`, () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(`[${tcId}] Delete Order: Confirmation message verified`, () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.message).to.include(\"Deleted\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/order/delete-order/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "order",
+                "delete-order",
+                "{{orderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "",
+                  "pm.test(`[${tcId}] Delete Product: Status code is 200`, () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(`[${tcId}] Delete Product: Confirmation message verified`, () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.message).to.include(\"Deleted\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/product/delete-product/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "product",
+                "delete-product",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Order Deleted (Teardown Check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tcId = pm.iterationData.get(\"testCaseId\") || \"SMOKE\";",
+                  "",
+                  "pm.test(`[${tcId}] Teardown Verification: Deleted order is no longer retrievable`, () => {",
+                  "    const status = pm.response.code;",
+                  "    if (status === 200) {",
+                  "        const res = pm.response.json();",
+                  "        pm.expect(res.data).to.be.null;",
+                  "    } else {",
+                  "        pm.expect([400, 404]).to.include(status);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.environment.unset(\"orderId\");",
+                  "pm.environment.unset(\"productId\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ecom/order/get-orders-details?id={{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ecom",
+                "order",
+                "get-orders-details"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
